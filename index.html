@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prithvi — 03 December Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #08090d;
+      --surface: rgba(255, 255, 255, 0.04);
+      --surface-hover: rgba(255, 255, 255, 0.075);
+      --border: rgba(255, 255, 255, 0.1);
+      --gold: #f5c451;
+      --amber: #f97316;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ambient Mesh Glow (Pure CSS - Zero Lag) */
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 30%, rgba(245, 196, 81, 0.11), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.1), transparent 45%);
+    }
+
+    /* Confetti Layer (Never Blocks Scroll/Clicks) */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Top Reading Progress Line */
+    .scroll-line {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--amber), var(--violet));
+      z-index: 60;
+      transition: width 0.08s linear;
+    }
+
+    /* Sleek Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(8, 9, 13, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 13px 20px;
+    }
+    .nav-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .nav-brand {
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 1.8px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-brand span { color: var(--gold); }
+
+    .nav-btn {
+      background: rgba(245, 196, 81, 0.14);
+      border: 1px solid rgba(245, 196, 81, 0.4);
+      color: #fde68a;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .nav-btn:hover { background: rgba(245, 196, 81, 0.24); }
+    .nav-btn:active { transform: scale(0.95); }
+
+    /* Container & Sections */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    section {
+      padding: 64px 0;
+    }
+
+    .sec-kicker {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .sec-title {
+      font-size: clamp(1.75rem, 4.8vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      margin-bottom: 10px;
+    }
+
+    .sec-sub {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 560px;
+      margin-bottom: 28px;
+    }
+
+    /* ================= HERO SECTION ================= */
+    .hero {
+      min-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 56px 18px 40px;
+    }
+
+    .edition-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      color: #e4e4e7;
+      margin-bottom: 22px;
+    }
+    .edition-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 10vw, 5.6rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.03;
+      margin-bottom: 18px;
+    }
+    .hero-title .grad {
+      background: linear-gradient(110deg, #fff7d6 0%, #f5c451 40%, #fb923c 75%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      max-width: 560px;
+      font-size: clamp(0.98rem, 2.5vw, 1.12rem);
+      color: #d4d4d8;
+      margin-bottom: 30px;
+      font-weight: 400;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f5c451, #f97316);
+      color: #09090b;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 13px 26px;
+      border-radius: 999px;
+      border: none;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 10px 32px rgba(245, 196, 81, 0.3);
+      transition: transform 0.18s, box-shadow 0.18s;
+      font-family: inherit;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 38px rgba(245, 196, 81, 0.45); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 13px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      font-family: inherit;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); }
+
+    /* Smooth Infinite Marquee Strip */
+    .marquee-wrap {
+      width: 100%;
+      overflow: hidden;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.02);
+      padding: 13px 0;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 36px;
+      animation: marquee 22s linear infinite;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .marquee-track span.hl { color: var(--gold); }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ================= BENTO GRID (PRITHVI WRAPPED) ================= */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .b-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+    }
+    .b-card:hover {
+      border-color: rgba(245, 196, 81, 0.35);
+      background: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-12 { grid-column: span 12; }
+
+    .b-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .b-big {
+      font-size: clamp(1.5rem, 3.6vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.2;
+      color: #fff;
+    }
+    .b-gold { color: var(--gold); }
+    .b-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Funny Bounce-Back Maturity Slider */
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+    .mat-pct {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    #mat-slider {
+      width: 100%;
+      accent-color: var(--gold);
+      height: 8px;
+      cursor: pointer;
+    }
+    .mat-msg {
+      margin-top: 12px;
+      font-size: 0.83rem;
+      color: #fde68a;
+      min-height: 38px;
+    }
+
+    /* Sleek Vinyl Audio Card */
+    .vinyl-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 4px;
+    }
+    .vinyl {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background:
+        radial-gradient(circle at center, #09090b 0 9px, #f5c451 9px 19px, #18181b 19px 21px, #27272a 21px 32px, #09090b 32px);
+      border: 2px solid rgba(245, 196, 81, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      animation: spinVinyl 4s linear infinite;
+      animation-play-state: paused;
+    }
+    .vinyl.playing { animation-play-state: running; }
+    @keyframes spinVinyl { to { transform: rotate(360deg); } }
+
+    .vinyl-info h3 { font-size: 1rem; font-weight: 700; margin-bottom: 2px; }
+    .vinyl-info p { font-size: 0.8rem; color: var(--muted); margin-bottom: 10px; }
+
+    /* Stat Pills Row */
+    .pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .stat-chip {
+      flex: 1;
+      min-width: 145px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .stat-chip small { display: block; font-size: 0.74rem; color: var(--muted); }
+    .stat-chip strong { font-size: 1.05rem; color: #fff; }
+
+    /* ================= LAYERED ACCORDION CHAPTERS ================= */
+    .layers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .layer-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .layer-item.open {
+      border-color: rgba(245, 196, 81, 0.45);
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .layer-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .layer-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .layer-num {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--gold);
+      background: rgba(245, 196, 81, 0.12);
+      border: 1px solid rgba(245, 196, 81, 0.3);
+      padding: 5px 10px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .layer-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .layer-plus {
+      font-size: 1.4rem;
+      color: var(--gold);
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+    }
+    .layer-item.open .layer-plus { transform: rotate(45deg); }
+
+    .layer-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+    .layer-content {
+      padding: 0 22px 22px 22px;
+      color: #d4d4d8;
+      font-size: 0.94rem;
+      line-height: 1.75;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 16px;
+    }
+
+    /* ================= 3D FLIP CARDS (EXPECTATION VS REALITY) ================= */
+    .flip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .flip-card {
+      height: 185px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .flip-front {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .flip-front .f-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .flip-front h3 { font-size: 1.08rem; font-weight: 700; line-height: 1.38; }
+    .flip-front small { font-size: 0.76rem; color: var(--muted); }
+
+    .flip-back {
+      background: linear-gradient(145deg, rgba(245, 196, 81, 0.16), rgba(168, 85, 247, 0.22));
+      border: 1px solid rgba(245, 196, 81, 0.5);
+      transform: rotateY(180deg);
+    }
+    .flip-back .f-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .flip-back p { font-size: 0.96rem; font-weight: 600; color: #fff; line-height: 1.5; }
+    .flip-back small { font-size: 0.74rem; color: #fde68a; }
+
+    /* ================= INTERACTIVE EXCUSE & TREAT CARD ================= */
+    .treat-card {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .excuse-screen {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 14px 0 16px;
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #fde68a;
+    }
+
+    .treat-right {
+      background: rgba(245, 196, 81, 0.06);
+      border: 1px solid rgba(245, 196, 81, 0.25);
+      border-radius: 18px;
+      padding: 20px;
+      text-align: center;
+    }
+    .treat-right h3 { font-size: 1.15rem; margin-bottom: 6px; }
+    .treat-right p { font-size: 0.84rem; color: #d4d4d8; margin-bottom: 16px; }
+
+    /* ================= FINAL GENUINE MESSAGE ================= */
+    .final-section {
+      padding: 72px 0 96px;
+    }
+
+    .final-card {
+      background: linear-gradient(180deg, rgba(245, 196, 81, 0.08) 0%, rgba(16, 16, 22, 0.9) 100%);
+      border: 1px solid rgba(245, 196, 81, 0.35);
+      border-radius: 28px;
+      padding: clamp(32px, 6vw, 56px) clamp(22px, 5vw, 48px);
+      text-align: center;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+    }
+
+    .final-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 20px;
+    }
+
+    .final-quote {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.75rem, 5vw, 2.7rem);
+      font-weight: 600;
+      line-height: 1.42;
+      color: #faf6ee;
+      max-width: 720px;
+      margin: 0 auto 24px;
+    }
+    .final-quote em {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .final-sign {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-bottom: 26px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px 38px;
+      font-size: 0.76rem;
+      color: #71717a;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 760px) {
+      section { padding: 48px 0; }
+      .span-7, .span-5, .span-6, .span-12 { grid-column: span 12; }
+      .flip-grid { grid-template-columns: 1fr; }
+      .flip-card { height: 168px; }
+      .treat-card { grid-template-columns: 1fr; padding: 20px; }
+      .hero { min-height: 76vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-glow"></div>
+  <div class="scroll-line" id="scroll-line"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">PRITHVI <span>// 03.12</span></div>
+      <button class="nav-btn" id="nav-celebrate">🎉 Celebrate</button>
+    </div>
+  </header>
+
+  <!-- HERO COVER -->
+  <section class="hero">
+    <div class="edition-pill"><span class="dot"></span>SPECIAL EDITION • 03 DECEMBER</div>
+    <h1 class="hero-title">Introducing<br/><span class="grad" id="hero-name">Prithvi.</span></h1>
+    <p class="hero-desc">
+      Bachpan se lekar aaj tak ka certified legend — jisne birthday party ke naam par aaj tak sirf bharosa aur naye bahane diye hain. Phir bhi, bhai apna best hai.
+    </p>
+    <div class="hero-cta-row">
+      <a href="#wrapped" class="btn-primary">Neeche Explore Kar ↓</a>
+      <button class="btn-ghost" id="hero-music-btn">🎵 Birthday Vibe Chala</button>
+    </div>
+  </section>
+
+  <!-- INFINITE TICKER -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span class="hl">03 DECEMBER</span><span>•</span>
+      <span>BACHPAN KA BHAI</span><span>•</span>
+      <span class="hl">PARTY STILL PENDING</span><span>•</span>
+      <span>CERTIFIED LEGEND</span><span>•</span>
+      <span class="hl">5 MIN MEIN AAYA</span><span>•</span>
+      <span>UNBREAKABLE DOSTI</span><span>•</span>
+      <span class="hl">03 DECEMBER</span><span>•</span>
+      <span>BACHPAN KA BHAI</span><span>•</span>
+      <span class="hl">PARTY STILL PENDING</span><span>•</span>
+      <span>CERTIFIED LEGEND</span><span>•</span>
+      <span class="hl">5 MIN MEIN AAYA</span><span>•</span>
+      <span>UNBREAKABLE DOSTI</span><span>•</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1: PRITHVI WRAPPED BENTO GRID -->
+  <section id="wrapped">
+    <div class="container">
+      <span class="sec-kicker">01 • PRITHVI WRAPPED</span>
+      <h2 class="sec-title">Saal Bhar Ki Asli Report.</h2>
+      <p class="sec-sub">Koi sugarcoating nahi — seedha bachpan se ab tak ka verified record.</p>
+
+      <div class="bento">
+        <div class="b-card span-7">
+          <div>
+            <div class="b-label">Most Repeated Dialogue</div>
+            <div class="b-big">"Bas 5 min mein pahunch raha hoon."</div>
+          </div>
+          <p class="b-note">365 din mein lagbhag 400+ baar bola gaya. Time par pahunche: 0 baar.</p>
+        </div>
+
+        <div class="b-card span-5">
+          <div>
+            <div class="b-label">Lifetime Party Kharch</div>
+            <div class="b-big b-gold">₹0.00</div>
+          </div>
+          <p class="b-note">Is record ko todne ke liye aaj aur kal golden mauka hai bhai 🍕</p>
+        </div>
+
+        <!-- Interactive Bounce-Back Maturity Slider -->
+        <div class="b-card span-6">
+          <div>
+            <div class="b-label">Live Maturity Check (Slider Khinch Kar Dekh)</div>
+            <div class="slider-head">
+              <span style="font-size:0.88rem; color:#d4d4d8;">Maturity Level</span>
+              <span class="mat-pct" id="mat-pct">6%</span>
+            </div>
+            <input type="range" id="mat-slider" min="0" max="100" value="6" />
+          </div>
+          <p class="mat-msg" id="mat-msg">Slider ko 100% par le jaane ki koshish kar ke dekh...</p>
+        </div>
+
+        <!-- Vinyl Birthday Sound Card -->
+        <div class="b-card span-6">
+          <div class="b-label">Birthday Soundtrack</div>
+          <div class="vinyl-row">
+            <div class="vinyl" id="vinyl-disc"></div>
+            <div class="vinyl-info">
+              <h3>Happy Birthday Lo-Fi</h3>
+              <p id="vinyl-status">Tap karke chill melody chalao</p>
+              <button class="nav-btn" id="btn-vinyl">▶ Play Tune</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="b-card span-12">
+          <div class="b-label">Quick Stats Snapshot</div>
+          <div class="pills-row">
+            <div class="stat-chip"><small>Brotherhood</small><strong>100% Solid 🤝</strong></div>
+            <div class="stat-chip"><small>Bakchodi IQ</small><strong>999+ Elite 🔥</strong></div>
+            <div class="stat-chip"><small>Call Uthana</small><strong>2% Chance 📵</strong></div>
+            <div class="stat-chip"><small>Dil Ka Banda</small><strong>S-Tier 👑</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: UNFOLDING LAYERS (ACCORDION) -->
+  <section id="chapters">
+    <div class="container">
+      <span class="sec-kicker">02 • FOUR LAYERS OF PRITHVI</span>
+      <h2 class="sec-title">Ek-Ek Layer Khol Kar Padh.</h2>
+      <p class="sec-sub">Har layer par tap kar — bachpan se aaj tak ka poora roast & reality.</p>
+
+      <div class="layers-list" id="layers-list">
+        <div class="layer-item open">
+          <button class="layer-trigger">
+            <span class="layer-left">
+              <span class="layer-num">01</span>
+              <span class="layer-title">Bachpan Se Aaj Tak Kya Badla?</span>
+            </span>
+            <span class="layer-plus">+</span>
+          </button>
+          <div class="layer-body">
+            <div class="layer-content">
+              Height badh gayi, classes badal gayi, phone naye aa gaye — par sach bolun toh harkatein aaj bhi wahi bachpan wali hi hain. Aur honestly, wahi sabse badiya baat hai kyunki tere saamne kabhi fake "serious adult" banne ki acting nahi karni padti.
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-item">
+          <button class="layer-trigger">
+            <span class="layer-left">
+              <span class="layer-num">02</span>
+              <span class="layer-title">Bahano Ka Certified Encyclopedia</span>
+            </span>
+            <span class="layer-plus">+</span>
+          </button>
+          <div class="layer-body">
+            <div class="layer-content">
+              Duniya mein chahe jo bhi plan ban jaye — ghoomna ho, party ho ya kuch bhi — Prithvi ke paas hamesha 3 emergency dialogues ready rehte hain: <b>"Bas nikal hi raha hoon"</b>, <b>"Aaj thoda kaam aa gaya"</b>, aur sabse khatarnak <b>"Agle hafte pakka!"</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-item">
+          <button class="layer-trigger">
+            <span class="layer-left">
+              <span class="layer-num">03</span>
+              <span class="layer-title">Gyaan Dene Mein Number 1</span>
+            </span>
+            <span class="layer-plus">+</span>
+          </button>
+          <div class="layer-body">
+            <div class="layer-content">
+              Doosron ko life advice aisi deta hai jaise seedha Himalaya se aaya ho, aur khud raat ko 2 baje reel scroll karke bolta hai <b>"Kal subah 5 baje uth kar poori life set kar dunga."</b> Legend behavior bhai.
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-item">
+          <button class="layer-trigger">
+            <span class="layer-left">
+              <span class="layer-num">04</span>
+              <span class="layer-title">Roast Apni Jagah, Par Asli Baat</span>
+            </span>
+            <span class="layer-plus">+</span>
+          </button>
+          <div class="layer-body">
+            <div class="layer-content">
+              Jitna bhi mazaak uda lein, ek baat hamesha pakki hai — bheed mein hazaar log mil jate hain, par bachpan wala asli dost aur bina dikhawe wala bhai har kisi ko naseeb nahi hota. Isliye tu hamesha Day-1 legend rahega.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: 3D FLIP CARDS -->
+  <section id="reality">
+    <div class="container">
+      <span class="sec-kicker">03 • EXPECTATION VS REALITY</span>
+      <h2 class="sec-title">Card Par Tap Kar, Sach Bahar Aayega.</h2>
+      <p class="sec-sub">Jo Prithvi bolta hai vs jo agle din asliyat mein hota hai.</p>
+
+      <div class="flip-grid">
+        <div class="flip-card">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span class="f-tag">PRITHVI SAYS</span>
+              <h3>"Kal se pakka full discipline aur serious routine 💪"</h3>
+              <small>Tap to flip ↻</small>
+            </div>
+            <div class="flip-face flip-back">
+              <span class="f-tag">NEXT DAY REALITY</span>
+              <p>Dopahar 12 baje uth kar: "Aaj thoda ajeeb feel ho raha hai, Monday se pakka start karunga." 😴</p>
+              <small>Verified 100% True</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span class="f-tag">PRITHVI SAYS</span>
+              <h3>"Birthday par is baar mast party dunga bhai! 🍕"</h3>
+              <small>Tap to flip ↻</small>
+            </div>
+            <div class="flip-face flip-back">
+              <span class="f-tag">NEXT DAY REALITY</span>
+              <p>"Yaar UPI ka server down chal raha hai, agli baar milenge tab double treat pakki!" 💸</p>
+              <small>Classic Move</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span class="f-tag">PRITHVI SAYS</span>
+              <h3>"Phone hamesha mere haath mein rehta hai 📱"</h3>
+              <small>Tap to flip ↻</small>
+            </div>
+            <div class="flip-face flip-back">
+              <span class="f-tag">NEXT DAY REALITY</span>
+              <p>14 missed calls ke 3 ghante baad reply: "Arre phone silent par tha, dekha hi nahi!" 🔇</p>
+              <small>Every Single Time</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="flip-card">
+          <div class="flip-inner">
+            <div class="flip-face flip-front">
+              <span class="f-tag">DUNIYA KO LAGTA HAI</span>
+              <h3>"Prithvi kitna shareef aur seedha ladka hai 😇"</h3>
+              <small>Tap to flip ↻</small>
+            </div>
+            <div class="flip-face flip-back">
+              <span class="f-tag">BACHPAN KE DOSTON KO PATA HAI</span>
+              <p>Asli bakchodi ka headquarter aur saare plan ka mastermind kaun hai! 💀</p>
+              <small>Classified Info</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: EXCUSE GENERATOR + PARTY LOCK -->
+  <section id="party">
+    <div class="container">
+      <span class="sec-kicker">04 • BIRTHDAY TREAT DEPARTMENT</span>
+      <h2 class="sec-title">Party Ka Hisaab Kitaab.</h2>
+      <p class="sec-sub">Is baar bahana nahi chalega — pehle hi saare bahane leak kar diye hain.</p>
+
+      <div class="treat-card">
+        <div>
+          <div class="b-label">Live Prithvi Excuse Predictor</div>
+          <p style="font-size:0.88rem; color:#d4d4d8;">Aaj party maangne par Prithvi ka agla dialogue kya hoga?</p>
+          <div class="excuse-screen" id="excuse-box">
+            "Bhai aaj ghar mein mehmaan aaye hain, kal pakka!"
+          </div>
+          <button class="btn-ghost" id="btn-next-excuse">🎲 Agla Bahana Dekh</button>
+        </div>
+
+        <div class="treat-right">
+          <div style="font-size:2rem; margin-bottom:6px;">🎂🍕</div>
+          <h3 id="treat-title">Official Treat Status: Pending</h3>
+          <p id="treat-desc">Itni mast website banayi hai tere liye — ab ek click mein party confirm kar de!</p>
+          <button class="btn-primary" id="btn-lock-treat" style="width:100%;">Haan, Party Pakki Hai! 🎉</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: FINAL GENUINE DIL SE MESSAGE -->
+  <section class="final-section" id="wish">
+    <div class="container">
+      <div class="final-card">
+        <div class="final-kicker">OKAY, AB MAZAAK BAND • 03 DECEMBER</div>
+        <p class="final-quote" id="final-quote"></p>
+        <div class="final-sign" id="final-sign"></div>
+        <button class="btn-primary" id="btn-final-confetti">✨ Happy Birthday, Prithvi!</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    CRAFTED SPECIALLY FOR PRITHVI • 03 DECEMBER EDITION
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 👇 SIRF YAHAN APNA NAAM EDIT KAR LENA (BAAKI SAB 100% READY HAI) 👇
+    // =========================================================================
+    const CONFIG = {
+      friendName: "Prithvi",
+      yourName: "Harsh", // <-- Yahan apna asli naam likh de!
+      finalWishHTML:
+        `Happy Birthday, <em>Prithvi</em>.<br/>Saari bakchodi aur roasts apni jagah hain bhai, par dil se bas ek hi baat — <em>hamesha khush rehna, aur jo bhi tu zindagi mein chahta hai, wo sab tujhe zaroor mile.</em>`
+    };
+    // =========================================================================
+
+    document.getElementById('hero-name').textContent = CONFIG.friendName + '.';
+    document.getElementById('final-quote').innerHTML = CONFIG.finalWishHTML;
+    document.getElementById('final-sign').textContent = `— ${CONFIG.yourName}`;
+
+    // ==========================================
+    // 1. SCROLL PROGRESS LINE
+    // ==========================================
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+      document.getElementById('scroll-line').style.width = pct + '%';
+    }, { passive: true });
+
+    // ==========================================
+    // 2. LIGHTWEIGHT GOLDEN CONFETTI ENGINE
+    // ==========================================
+    const cCanvas = document.getElementById('confetti-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    let confetti = [];
+    let cRunning = false;
+
+    function sizeConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', sizeConfetti);
+    sizeConfetti();
+
+    const cCols = ['#f5c451', '#f97316', '#38bdf8', '#c084fc', '#4ade80', '#ffffff'];
+
+    function fireConfetti(count = 95) {
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: Math.random() * cCanvas.width,
+          y: -15 - Math.random() * 140,
+          vx: (Math.random() - 0.5) * 5.5,
+          vy: Math.random() * 4.5 + 2.5,
+          w: Math.random() * 8 + 5,
+          h: Math.random() * 5 + 4,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.2,
+          col: cCols[Math.floor(Math.random() * cCols.length)],
+          life: 1
+        });
+      }
+      if (!cRunning) {
+        cRunning = true;
+        runConfetti();
+      }
+    }
+
+    function runConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06;
+        p.rot += p.vr;
+        if (p.y > cCanvas.height + 20) {
+          confetti.splice(i, 1);
+          continue;
+        }
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.col;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      }
+      if (confetti.length > 0) {
+        requestAnimationFrame(runConfetti);
+      } else {
+        cRunning = false;
+      }
+    }
+
+    // ==========================================
+    // 3. WARM LO-FI BIRTHDAY VINYL PLAYER
+    // ==========================================
+    let actx = null;
+    let musicPlaying = false;
+    let musicLoop = null;
+
+    const melody = [
+      [392, .28], [392, .14], [440, .42], [392, .42], [523.25, .42], [493.88, .78],
+      [392, .28], [392, .14], [440, .42], [392, .42], [587.33, .42], [523.25, .78],
+      [392, .28], [392, .14], [783.99, .42], [659.25, .42], [523.25, .42], [493.88, .42], [440, .68],
+      [698.46, .28], [698.46, .14], [659.25, .42], [523.25, .42], [587.33, .42], [523.25, .86]
+    ];
+
+    function playTuneLoop() {
+      if (!musicPlaying) return;
+      try {
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === 'suspended') actx.resume();
+        let t = actx.currentTime + 0.06;
+        melody.forEach(([freq, dur]) => {
+          const osc = actx.createOscillator();
+          const pad = actx.createOscillator();
+          const gain = actx.createGain();
+          osc.type = 'triangle';
+          pad.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          pad.frequency.setValueAtTime(freq * 0.5, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.085, t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          pad.connect(gain);
+          gain.connect(actx.destination);
+          osc.start(t); pad.start(t);
+          osc.stop(t + dur + 0.03); pad.stop(t + dur + 0.03);
+          t += dur + 0.04;
+        });
+        clearTimeout(musicLoop);
+        musicLoop = setTimeout(playTuneLoop, (t - actx.currentTime) * 1000 + 700);
+      } catch (e) {}
+    }
+
+    function toggleMusic() {
+      musicPlaying = !musicPlaying;
+      const disc = document.getElementById('vinyl-disc');
+      const vBtn = document.getElementById('btn-vinyl');
+      const hBtn = document.getElementById('hero-music-btn');
+      const status = document.getElementById('vinyl-status');
+
+      if (musicPlaying) {
+        disc.classList.add('playing');
+        vBtn.textContent = '⏸ Pause Tune';
+        hBtn.textContent = '⏸ Music Chal Raha Hai';
+        status.textContent = 'Now Playing • Happy Birthday Lo-Fi';
+        playTuneLoop();
+      } else {
+        disc.classList.remove('playing');
+        vBtn.textContent = '▶ Play Tune';
+        hBtn.textContent = '🎵 Birthday Vibe Chala';
+        status.textContent = 'Paused • Tap to resume';
+        clearTimeout(musicLoop);
+        if (actx) actx.suspend().catch(() => {});
+      }
+    }
+
+    document.getElementById('btn-vinyl').addEventListener('click', toggleMusic);
+    document.getElementById('hero-music-btn').addEventListener('click', toggleMusic);
+
+    // ==========================================
+    // 4. BOUNCE-BACK MATURITY SLIDER
+    // ==========================================
+    const matSlider = document.getElementById('mat-slider');
+    const matPct = document.getElementById('mat-pct');
+    const matMsg = document.getElementById('mat-msg');
+    const matRoasts = [
+      'System Error: Itni maturity Prithvi par suit nahi karti — wapas 6% par set ho gaya 😂',
+      'Nice try bhai! Bachpan ki harkatein delete nahi ho saktin 💀',
+      '100% maturity load karne ke liye agle janam ka wait karna padega 😂'
+    ];
+    let matCount = 0;
+
+    matSlider.addEventListener('input', () => {
+      matPct.textContent = matSlider.value + '%';
+    });
+
+    function snapMaturityBack() {
+      if (Number(matSlider.value) > 15) {
+        matMsg.textContent = matRoasts[matCount % matRoasts.length];
+        matCount++;
+        const start = Number(matSlider.value);
+        let cur = start;
+        const drop = setInterval(() => {
+          cur = Math.max(6, cur - 6);
+          matSlider.value = cur;
+          matPct.textContent = cur + '%';
+          if (cur <= 6) clearInterval(drop);
+        }, 18);
+      }
+    }
+    matSlider.addEventListener('change', snapMaturityBack);
+
+    // ==========================================
+    // 5. SMOOTH EXPANDABLE LAYERS (ACCORDION)
+    // ==========================================
+    function syncOpenHeights() {
+      document.querySelectorAll('.layer-item').forEach(item => {
+        const body = item.querySelector('.layer-body');
+        body.style.maxHeight = item.classList.contains('open') ? body.scrollHeight + 'px' : '0px';
+      });
+    }
+    syncOpenHeights();
+    window.addEventListener('resize', syncOpenHeights);
+
+    document.querySelectorAll('.layer-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const wasOpen = item.classList.contains('open');
+        document.querySelectorAll('.layer-item').forEach(el => el.classList.remove('open'));
+        if (!wasOpen) item.classList.add('open');
+        syncOpenHeights();
+      });
+    });
+
+    // ==========================================
+    // 6. 3D FLIP CARDS
+    // ==========================================
+    document.querySelectorAll('.flip-card').forEach(card => {
+      card.addEventListener('click', () => {
+        card.classList.toggle('flipped');
+      });
+    });
+
+    // ==========================================
+    // 7. EXCUSE GENERATOR & TREAT LOCK
+    // ==========================================
+    const excuses = [
+      '"Bhai aaj ghar mein mehmaan aaye hain, kal pakka!"',
+      '"Yaar UPI ka server down chal raha hai subah se 💸"',
+      '"Abhi thoda busy hoon, agle weekend double party dunga!"',
+      '"Arre bhai birthday par kaun party leta hai, tu toh apna bhai hai 🤡"',
+      '"Bahar mausam theek nahi lag raha, kisi aur din chalte hain!"',
+      '"Main toh de deta, par paise nhi h 😂"'
+    ];
+    let exIdx = 0;
+    document.getElementById('btn-next-excuse').addEventListener('click', () => {
+      exIdx = (exIdx + 1) % excuses.length;
+      document.getElementById('excuse-box').textContent = excuses[exIdx];
+    });
+
+    document.getElementById('btn-lock-treat').addEventListener('click', e => {
+      fireConfetti(120);
+      document.getElementById('treat-title').textContent = '✅ PARTY CONFIRMED!';
+      document.getElementById('treat-desc').textContent = 'Screenshot le liya gaya hai bhai — ab kisi bahane se mukar nahi sakta! 🍕🎂';
+      e.target.textContent = 'Treat Locked ✓ 🎉';
+    });
+
+    // Celebration Buttons
+    document.getElementById('nav-celebrate').addEventListener('click', () => fireConfetti(90));
+    document.getElementById('btn-final-confetti').addEventListener('click', () => fireConfetti(140));
+  </script>
+</body>
+</html>
